@@ -171,9 +171,12 @@ make_launcher crunchyroll "Crunchyroll" "launch-webapp https://www.crunchyroll.c
 make_launcher youtube "YouTube" "launch-webapp https://youtube.com/" "Meta+Y"
 make_launcher whatsapp "WhatsApp" "launch-webapp https://web.whatsapp.com/" "Alt+W"
 make_launcher netflix "Netflix" "launch-webapp https://www.netflix.com/browse" "Meta+N"
-make_launcher rofi-drun "App Launcher (rofi)" "/bin/sh -c 'pkill rofi || rofi -show drun'" "Meta+Space"
-make_launcher rofimoji "Emoji Picker" "rofimoji --action=copy" "Meta+Shift+E"
-make_launcher rofi-calc "Calculator (rofi)" "cmd-rofi-calc" "Meta+Shift+C"
+# One UNIQUE id per mode: make_launcher writes hypr-port-<id>.desktop and one
+# _launch shortcut per id, so a repeated id silently overwrites the earlier entry.
+make_launcher vicinae "Application Launcher Vicinae" "vicinae vicinae://toggle" "Meta+Space"
+make_launcher vicinae-ai "Application Launcher Vicinae Quick AI" "vicinae vicinae://launch/ai/quick" "Meta+Shift+O"
+make_launcher vicinae-clipboard "Application Launcher Vicinae Clipboard History" "vicinae vicinae://launch/clipboard/history" "Meta+Shift+C"
+make_launcher vicinae-emoji "Application Launcher Vicinae Emoji Picker" "vicinae vicinae://launch/core/search-emojis" "Meta+Shift+E"
 
 echo "==> Session environment: \$TERMINAL/\$EDITOR aren't exported outside zsh under Plasma"
 mkdir -p ~/.config/plasma-workspace/env
