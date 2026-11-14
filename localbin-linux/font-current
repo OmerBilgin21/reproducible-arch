@@ -1,5 +1,0 @@
-#!/bin/bash
-
-xmlstarlet sel -t -v \
-  '//match[@target="pattern"][test/string="monospace"]/edit[@name="family"]/string' \
-  ~/.config/fontconfig/fonts.conf
