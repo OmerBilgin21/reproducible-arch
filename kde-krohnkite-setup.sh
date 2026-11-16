@@ -177,6 +177,8 @@ make_launcher vicinae "Application Launcher Vicinae" "vicinae vicinae://toggle" 
 make_launcher vicinae-ai "Application Launcher Vicinae Quick AI" "vicinae vicinae://launch/ai/quick" "Meta+Shift+O"
 make_launcher vicinae-clipboard "Application Launcher Vicinae Clipboard History" "vicinae vicinae://launch/clipboard/history" "Meta+Shift+C"
 make_launcher vicinae-emoji "Application Launcher Vicinae Emoji Picker" "vicinae vicinae://launch/core/search-emojis" "Meta+Shift+E"
+make_launcher search-in-browser "Search in browser" "vicinae vicinae://launch/shortcuts/sct-03f0cd2bef2d" "Meta+Shift+j"
+make_launcher translate-in-browser "Translate in browser" "vicinae vicinae://launch/shortcuts/sct-b081bf47d1ab" "Meta+Shift+t"
 
 echo "==> Session environment: \$TERMINAL/\$EDITOR aren't exported outside zsh under Plasma"
 mkdir -p ~/.config/plasma-workspace/env
