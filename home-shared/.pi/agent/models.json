@@ -51,8 +51,8 @@
       },
       "models": [
         {
-          "id": "/home/aibox/models/Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf",
-          "name": "Qwen3.8 27B",
+          "id": "Qwen 3.8 27B",
+          "name": "Qwen 3.8 27B",
           "reasoning": true,
           "input": [
             "text"

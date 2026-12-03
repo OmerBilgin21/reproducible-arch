@@ -1,5 +1,5 @@
 {
-  "defaultModel": "/home/aibox/models/Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf",
+  "defaultModel": "Qwen 3.8 27B",
   "lastChangelogVersion": "1.5.2",
   "defaultThinkingLevel": "low",
   "thinkingBudgets": {
@@ -7,7 +7,7 @@
     "medium": 64000,
     "high": 64000
   },
-  "hideThinkingBlock": false,
+  "hideThinkingBlock": true,
   "tuiMode": "regular",
   "extensions": [],
   "compaction": {
