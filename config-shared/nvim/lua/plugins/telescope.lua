@@ -70,6 +70,8 @@ return {
           "-g",
           "!.git/",
           "-g",
+          "!.venv/",
+          "-g",
           "!*lock.json",
           "-g",
           "!raycast/",
