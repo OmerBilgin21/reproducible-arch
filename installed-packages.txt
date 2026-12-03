@@ -35,7 +35,6 @@ gamemode
 git
 github-cli
 glib2-devel
-glow
 gnome-keyring
 gobject-introspection
 greetd-tuigreet
@@ -68,6 +67,7 @@ llvm
 luarocks
 man-db
 mangohud
+md-tui
 mesa-utils
 mise
 mpv
