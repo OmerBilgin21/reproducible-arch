@@ -6,6 +6,7 @@ const (
 	VerdictSilent = ""
 	VerdictAllow  = "allow"
 	VerdictAsk    = "ask"
+	VerdictDeny   = "deny"
 )
 
 type Decision struct {
@@ -260,6 +261,10 @@ func Decide(command string, cwd string, home string, set RuleSet) Decision {
 		return Decision{}
 	}
 
+	if len(segments) == 1 && IsGitWrapperCall(segments[0], cwd, home) {
+		return Decision{}
+	}
+
 	roots := WriteRoots(cwd, home, set.AdditionalDirectories)
 
 	unmatched := ""
@@ -267,10 +272,23 @@ func Decide(command string, cwd string, home string, set RuleSet) Decision {
 	forbidden := ""
 	forbiddenSegment := ""
 
+	directory := cwd
+	changedDirectory := false
+	wrapperCalls := []string{}
+
 	for _, segment := range segments {
 		command, scaffolding := StripControlKeywords(NormalizeSegment(segment))
 
 		if !scaffolding {
+			if target, isCd := CdTarget(command); isCd {
+				changedDirectory = true
+				directory = ResolveDirectory(target, directory, home)
+			} else if changedDirectory {
+				if call := GitWrapperCall(command, directory); call != "" {
+					wrapperCalls = append(wrapperCalls, call)
+				}
+			}
+
 			if !IsAllowedCommand(command, set.Allow) {
 				if unmatched == "" {
 					unmatched = segment
@@ -301,6 +319,13 @@ func Decide(command string, cwd string, home string, set RuleSet) Decision {
 				blocked = redirect
 				break
 			}
+		}
+	}
+
+	if len(wrapperCalls) > 0 {
+		return Decision{
+			Verdict: VerdictDeny,
+			Reason:  GitWrapperReason(wrapperCalls),
 		}
 	}
 
