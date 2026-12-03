@@ -2,7 +2,7 @@
 
 case "${EDITOR:-nvim}" in
 nvim | vim | nano | micro | hx)
-  exec setsid "$TERMINAL" -e "$EDITOR" "$@"
+  exec setsid "$TERMINAL" -- "$EDITOR" "$@"
   ;;
 *)
   exec setsid "$EDITOR" "$@"
