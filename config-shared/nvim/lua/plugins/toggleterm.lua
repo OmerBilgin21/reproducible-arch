@@ -145,25 +145,27 @@ return {
         lazygit:toggle()
       end)
 
-      local glow
-      vim.keymap.set("n", "<leader>vm", function()
-        local is_markdown = vim.bo.filetype == "markdown"
-        local cmd = "glow -t " .. vim.fn.shellescape(vim.fn.expand("%:p"))
-        if glow and (glow.cmd == cmd or not is_markdown) then
-          glow:toggle(vim.o.columns * 0.5)
+      local mdt, mdt_path
+
+      vim.keymap.set("n", "<leader>sm", function()
+        local path = vim.bo.filetype == "markdown" and vim.fn.expand("%:p") or mdt_path
+        if not path then
           return
         end
-        if not is_markdown then
+        local was_showing_path = mdt and mdt:is_open() and path == mdt_path
+        if mdt then
+          mdt:shutdown()
+          mdt = nil
+        end
+        if was_showing_path then
           return
         end
-        if glow then
-          glow:shutdown()
-        end
-        glow = Terminal:new({
-          cmd = cmd,
+        mdt_path = path
+        mdt = Terminal:new({
+          cmd = "while mdt " .. vim.fn.shellescape(path) .. "; do :; done",
           direction = "vertical",
           hidden = true,
-          title = "Glow",
+          title = "md-tui",
           on_open = function()
             vim.schedule(function()
               vim.cmd("wincmd p")
@@ -171,8 +173,16 @@ return {
             end)
           end,
         })
-        glow:open(vim.o.columns * 0.5)
-      end, { desc = "preview markdown with glow" })
+        mdt:open(math.floor(vim.o.columns * 0.5))
+      end, { desc = "preview markdown with md-tui" })
+
+      vim.api.nvim_create_autocmd("BufWritePost", {
+        callback = function(args)
+          if mdt and mdt:is_open() and vim.api.nvim_buf_get_name(args.buf) == mdt_path then
+            vim.fn.chansend(mdt.job_id, "q")
+          end
+        end,
+      })
 
       vim.keymap.set("n", "<leader>crs", function()
         tuicr.open()
