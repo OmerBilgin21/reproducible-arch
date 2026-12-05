@@ -57,7 +57,7 @@
           "input": [
             "text"
           ],
-          "contextWindow": 262144,
+          "contextWindow": 237568,
           "maxTokens": 262144,
           "thinkingLevelMap": {
             "minimal": null,
@@ -75,9 +75,52 @@
           },
           "samplingParamsByThinkingLevel": {
             "off": {
-              "temperature": 0.7,
-              "top_p": 0.8,
-              "presence_penalty": 1.5
+              "temperature": 0.8,
+              "top_p": 1.0,
+              "top_k": 0,
+              "min_p": 0
+            }
+          },
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          }
+        }
+      ]
+    },
+    "aibox-lora": {
+      "name": "Qwen3.8 27B + Pi LoRA, instruct (aibox)",
+      "baseUrl": "https://aibox.tail430415.ts.net:8443/v1",
+      "api": "openai-completions",
+      "apiKey": "none",
+      "compat": {
+        "supportsDeveloperRole": false
+      },
+      "models": [
+        {
+          "id": "qwen3.8-27b-pi-lora",
+          "name": "Qwen3.8 27B Pi LoRA (instruct)",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 237568,
+          "maxTokens": 65536,
+          "samplingParams": {
+            "temperature": 0.8,
+            "top_p": 1.0,
+            "top_k": 0,
+            "min_p": 0.05,
+            "lora": [
+              {
+                "id": 0,
+                "scale": 1
+              }
+            ],
+            "chat_template_kwargs": {
+              "enable_thinking": false
             }
           },
           "cost": {

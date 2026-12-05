@@ -476,3 +476,18 @@ rollback() {
 	print
 	print "Done. To undo this rollback: sudo snapper -c $cfg undochange $safety..0"
 }
+
+# Pi checks npm for extension updates on every interactive start, and the notice
+# sticks around until you actually update. --offline skips that check (and the
+# model-catalog refresh, which is moot with a hand-written models.json), while
+# the subcommands that genuinely need the network still get it.
+pi() {
+	case "${1:-}" in
+	install | remove | uninstall | update | auth | mcp)
+		command pi "$@"
+		;;
+	*)
+		command pi --offline "$@"
+		;;
+	esac
+}

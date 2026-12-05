@@ -1,5 +1,5 @@
 {
-  "defaultModel": "Qwen 3.8 27B",
+  "defaultModel": "qwen3.8-27b-pi-lora",
   "lastChangelogVersion": "1.5.2",
   "defaultThinkingLevel": "low",
   "thinkingBudgets": {
@@ -8,6 +8,7 @@
     "high": 64000
   },
   "hideThinkingBlock": true,
+  "quietStartup": "header",
   "tuiMode": "regular",
   "extensions": [],
   "compaction": {
@@ -15,14 +16,15 @@
     "reserveTokens": 4096,
     "keepRecentTokens": 8000
   },
-  "defaultProvider": "aibox",
+  "defaultProvider": "aibox-lora",
   "theme": "dark",
   "packages": [
     "npm:pi-vim-editor",
     "npm:pi-permission-modes",
     "npm:cc-safety-net",
     "npm:pi-voice-stt",
-    "npm:pi-ask-user"
+    "npm:pi-ask-user",
+    "https://github.com/earendil-works/pi-claude-code"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-permission-modes\",\"scope\":\"user\"}": "2.7.2"
