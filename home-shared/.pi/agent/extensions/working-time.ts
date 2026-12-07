@@ -1,4 +1,3 @@
-import type { AssistantMessage } from "@earendil-works/pi-ai";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { Text } from "@earendil-works/pi-tui";
 
@@ -20,7 +19,7 @@ interface TurnTime {
 
 const fmt = (ms: number) => {
   const s = Math.floor(ms / 1000);
-  return s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`;
+  return s >= 60 ? `${String(Math.floor(s / 60))}m ${String(s % 60)}s` : `${String(s)}s`;
 };
 
 /** llama.cpp reports cumulative per-request timings; anything else yields nothing. */
@@ -84,9 +83,8 @@ export default function (pi: ExtensionAPI) {
     ctx.ui.setWorkingMessage("Working (0s)");
     if (!timer) {
       timer = setInterval(tick, 1000);
-      // Never hold the process open on its own. Cast because this directory has no
-      // @types/node, so setInterval types as the DOM's number-returning overload.
-      (timer as { unref?: () => void }).unref?.();
+      // Never hold the process open on its own.
+      timer.unref();
     }
   });
 
@@ -119,7 +117,7 @@ export default function (pi: ExtensionAPI) {
       genMs += Date.now() - firstTokenAt;
       firstTokenAt = undefined;
     }
-    outTokens += (event.message as AssistantMessage).usage?.output ?? 0;
+    outTokens += event.message.usage.output;
   });
 
   pi.on("agent_settled", (_event, ctx) => {
@@ -134,7 +132,7 @@ export default function (pi: ExtensionAPI) {
       : genMs > 0 && outTokens > 0
         ? outTokens / (genMs / 1000)
         : undefined;
-    pi.appendEntry<TurnTime>("turn-time", { ms: elapsed, tps, exact });
+    pi.appendEntry<TurnTime>("turn-time", tps === undefined ? { ms: elapsed, exact } : { ms: elapsed, tps, exact });
   });
 
   pi.on("session_shutdown", () => {

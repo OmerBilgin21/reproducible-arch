@@ -26,7 +26,7 @@ Formatting/linting is editor-driven (conform.nvim + nvim-lint), not script-drive
 - lua → `stylua` · go → `gofmt` · ts/js → `prettier` + `eslint_d` · json → `jq`
 - `.editorconfig` applies repo-wide: LF, UTF-8, spaces, 2-space indent
 
-The only package-manager project is `pi-stuff/extensions` (`npm run lint`, `npm run tsc`, `npm run format`).
+The only package-manager project is `home-shared/.pi/agent/extensions` (`npm run lint`, `npm run tsc`, `npm run format`). It is dev-only: pi aliases its own packages for extensions at runtime, so `node_modules` exists purely for types/lint, and `home-shared/.stow-local-ignore` keeps it and the tooling configs out of `~/.pi`. `home-shared` is stowed with `--no-folding` so app dotdirs under `~` are real directories.
 
 ## Changing KDE/KWin/Krohnkite settings
 
@@ -79,7 +79,6 @@ Consequences when adding something:
 - **`go-tools/`** — one Go module per subdirectory, each built into a same-named binary:
   - `allow-chained-allowlist` — parses `~/.claude/settings.json` permission rules, splits a chained shell command into segments, and decides allow/ask/deny per segment (incl. redirect write-target checks). Has debug entrypoints: `--dump-rules`, `--split`, `--redirects`, `--decide`, `--cwd`. Used both as a Claude Code hook and by `config-shared/opencode/plugin/chain-allowlist.js`.
   - `prPicker` — lists GitHub PRs awaiting the user's review (config at `home-shared/.prPicker/config.json` → `~/.prPicker/config.json`); hands selections to the Neovim `custom.pr-review` module.
-- **`pi-stuff/`** — the `pi` agent setup: `extensions/*.ts` (websearch/readability tools, permission gate) and `proxy/` (a Go reverse proxy on `:11435` that strips reasoning flags from Ollama requests, plus a SearXNG compose file). `localbin-linux/runpi` starts searxng + ollama + proxy, then `pi`.
 - **`config-shared/opencode/`**, **`home-shared/.claude/`**, **`home-shared/.pi/`** — agent configs (models, MCP servers, permissions). The three share the same chained-allowlist hook and point at a local llama.cpp/Ollama endpoint. API keys and the tailscale URL live in gitignored `.opencode-*` files referenced as `{file:...}` from `opencode.json`. The pi config (`home-shared/.pi/agent/` → `~/.pi/agent/`) also carries the **mem** agent-memory wiring: an `mcp.json` server entry and `extensions/mem.ts` (per-prompt injection, compaction reset, session-end learnings analyzer), talking to the `mem` binary built from `~/projects/persistent-memory` — installed by hand to `~/.local/bin/mem`, not stowed.
 - **`installed-packages.txt`, `installed-aur.txt`, `enabled-services.txt`** — hand-maintained snapshots read line-by-line by `setup.sh` (services file is informational only, it isn't applied). They are not auto-regenerated; update them when adding a package you want to survive a reinstall.
 

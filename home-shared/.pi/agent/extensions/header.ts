@@ -27,7 +27,7 @@ export default function (pi: ExtensionAPI) {
     if (ctx.mode !== "tui") return;
     ctx.ui.setHeader((_tui, theme) => ({
       invalidate() {},
-      render(_width: number): string[] {
+      render(): string[] {
         return [...LOGO.map((line) => `${GREEN}${line}${RESET}`), ` ${theme.fg("dim", `v${VERSION}`)}`, ""];
       },
     }));

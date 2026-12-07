@@ -25,7 +25,7 @@ import { dirname, join } from "node:path";
 // MEM_ANALYZER=1 turns the whole extension off — the safety-net run below
 // must not inject, spawn a child, or analyze itself.
 
-const MEM_BIN = process.env.MEM_BIN ?? join(homedir(), ".local/bin/mem");
+const MEM_BIN = process.env["MEM_BIN"] ?? join(homedir(), ".local/bin/mem");
 const INJECT_TIMEOUT_MS = 5_000;
 const TRANSCRIPT_TAIL_BYTES = 30_000;
 const MIN_TRANSCRIPT_CHARS = 1_000;
@@ -40,7 +40,7 @@ const ANALYZER_INSTRUCTIONS = [
   "The text below is the tail of a coding session that just ended.",
   "Save the reusable learnings it missed as mem facts: root causes, conventions, quirks, gotchas, user corrections, and decisions.",
   "Each fact must be self-contained (understandable with no context), one point, under 539 bytes, in the topic for its project, service or subject; create a topic when none fits.",
-  "Search mem first and update an existing fact instead of adding a near-duplicate. On a \"did you mean\" rejection, use the suggestion, or resend with force only when the fact really is different.",
+  'Search mem first and update an existing fact instead of adding a near-duplicate. On a "did you mean" rejection, use the suggestion, or resend with force only when the fact really is different.',
   "Do not save facts the session already stored, or generic knowledge. If nothing was missed, write nothing.",
 ].join(" ");
 
@@ -48,7 +48,7 @@ const ANALYZER_INSTRUCTIONS = [
 
 interface RpcResponse {
   jsonrpc: string;
-  id: number;
+  id?: number;
   result?: { content?: { type: string; text?: string }[]; isError?: boolean };
   error?: { message?: string };
 }
@@ -69,12 +69,12 @@ class MemClient {
         if (!line) continue;
         let msg: RpcResponse;
         try {
-          msg = JSON.parse(line);
+          msg = JSON.parse(line) as RpcResponse;
         } catch {
           continue;
         }
-        if (msg.id !== undefined && this.pending.has(msg.id)) {
-          this.pending.get(msg.id)!(msg);
+        if (msg.id !== undefined) {
+          this.pending.get(msg.id)?.(msg);
           this.pending.delete(msg.id);
         }
       }
@@ -89,9 +89,7 @@ class MemClient {
       },
       10_000,
     ).then(() => {
-      this.child.stdin?.write(
-        JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) + "\n",
-      );
+      this.child.stdin?.write(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) + "\n");
     });
   }
 
@@ -104,7 +102,7 @@ class MemClient {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
-        reject(new Error(`${method} timed out after ${timeoutMs}ms`));
+        reject(new Error(`${method} timed out after ${String(timeoutMs)}ms`));
       }, timeoutMs);
       this.pending.set(id, (resp) => {
         clearTimeout(timer);
@@ -185,7 +183,7 @@ function spawnAnalyzer(transcript: string) {
 // --- extension -----------------------------------------------------------------
 
 export default function (pi: ExtensionAPI) {
-  if (process.env.MEM_ANALYZER) return; // safety-net run: stay completely inert
+  if (process.env["MEM_ANALYZER"]) return; // safety-net run: stay completely inert
 
   let client: MemClient | null = null;
   let injecting = false;
@@ -238,7 +236,7 @@ export default function (pi: ExtensionAPI) {
     }
   });
 
-  pi.on("session_shutdown", async (event, ctx) => {
+  pi.on("session_shutdown", (event, ctx) => {
     const current = client;
     client = null;
     current?.close();

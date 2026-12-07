@@ -13,7 +13,7 @@ stow -t ~/.config config-shared
 stow -t ~/.local/bin localbin-shared
 stow -t ~/.emacs.d emacs
 stow -t ~/ zsh
-stow -t ~/ home-shared
+stow --no-folding -t ~/ home-shared
 
 if [[ "$OS" == "Linux" ]]; then
   stow -t ~/.config config-linux

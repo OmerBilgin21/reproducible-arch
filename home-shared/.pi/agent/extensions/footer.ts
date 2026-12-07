@@ -1,5 +1,6 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
+import { stripVTControlCharacters } from "node:util";
 
 // Replaces the built-in footer with a single line:
 //
@@ -10,15 +11,15 @@ import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 // already show the project.
 
 export default function (pi: ExtensionAPI) {
-  const fmt = (n: number) => (n < 1000 ? `${n}` : `${(n / 1000).toFixed(1)}k`);
+  const fmt = (n: number) => (n < 1000 ? String(n) : `${(n / 1000).toFixed(1)}k`);
 
   // The perm chip reads "Default (sandboxed in project dir, alt+m)  Network: filtered (alt+n)".
   // Only the leading label is wanted, and it arrives pre-coloured, so strip the escapes first.
   const modeLabel = (status: string | undefined) => {
     if (!status) return undefined;
-    const plain = status.replace(/\x1b\[[0-9;]*m/g, "").trim();
+    const plain = stripVTControlCharacters(status).trim();
     const label = plain.split(" (")[0]?.trim();
-    return label || undefined;
+    return label === "" ? undefined : label;
   };
 
   const install = (ctx: ExtensionContext) => {
@@ -54,5 +55,7 @@ export default function (pi: ExtensionAPI) {
     }));
   };
 
-  pi.on("session_start", (_event, ctx) => install(ctx));
+  pi.on("session_start", (_event, ctx) => {
+    install(ctx);
+  });
 }
