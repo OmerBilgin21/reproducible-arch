@@ -1,5 +1,33 @@
 {
   "providers": {
+    "strata": {
+      "baseUrl": "http://oemer.tail430415.ts.net:8080/v1",
+      "api": "openai-completions",
+      "apiKey": "${STRATA_API_KEY}",
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false
+      },
+      "models": [
+        {
+          "id": "qwen4-35b-a3b-ud-iq4_xs",
+          "name": "Qwen4-35B-A3B (Strata, local)",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 393216,
+          "maxTokens": 65536,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          }
+        }
+      ]
+    },
     "qwen-mac": {
       "name": "Qwen3.6 35B A3B VL (Mac, remote via tailscale)",
       "baseUrl": "https://mac.tail430415.ts.net/v1",

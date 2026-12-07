@@ -13,6 +13,11 @@
         "${CONTEXTSEVEN_API_TOKEN}"
       ],
       "exposure": "direct"
+    },
+    "mem": {
+      "command": "~/.local/bin/mem",
+      "args": ["mcp"],
+      "description": "Long-term agent memory: topics of self-contained facts, hybrid search, duplicate-guarded writes. Search before non-trivial work; save decisions and corrections as facts."
     }
   }
 }

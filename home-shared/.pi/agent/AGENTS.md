@@ -21,3 +21,23 @@ If the `query-code` tool is available, use it when the docs do not answer an exa
 - If it answers "being indexed", retry at most twice, then answer from `query-docs`
 - Cite the file and line of the source you used
 <!-- context7 -->
+
+### Memory (mem)
+
+- mem is the knowledgebase: the user's info, projects, company specifics, decisions and your lessons. "Knowledgebase" or "memory" from the user means mem.
+- Facts related to the prompt are injected next to it ("mem: memories related to this prompt"), with their topic id. When one is relevant, pull the whole topic with `mcp__mem__get_topic` before answering.
+- Injection is precision-first and can miss. Search mem before non-trivial work and whenever the user asks about their own information or past decisions.
+- Facts are self-contained (understandable with no context), one point each, at most 539 bytes, in the topic for their project, service or subject. Create a topic when none fits.
+- Search before writing. Update an existing fact instead of adding a near-duplicate. On "did you mean", use the suggestion, or resend with `force` only when yours is different.
+
+#### Writing learnings (mandatory, immediately, never batched)
+
+- A user correction becomes one fact: what you did wrong, how the user corrected it, the prevention rule. It goes in the project's topic, or in `agent corrections` when it's general.
+- Decisions become facts in the project or service topic: the decision and why.
+- Conventions, quirks, gotchas and non-obvious root causes become facts in the relevant topic.
+- A session-end analyzer (spawns automatically when a session ends) writes missed learnings into mem as a safety net. It doesn't replace writing them in real time.
+
+#### Progress across sessions
+
+- Track steps within a session in the conversation.
+- For cross-session next steps, keep a fact like "next on <project>: …" in the project's topic. Update it as things move and delete it when done.

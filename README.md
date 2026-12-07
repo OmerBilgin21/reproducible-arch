@@ -2,6 +2,10 @@
 
 Personal Arch Linux dotfiles for a KDE plasma + NVIDIA setup. Includes my development tooling alongside.
 
+## Agent memory (mem)
+
+My coding agents (pi, Claude Code) share `mem` — a local long-term memory built from [~/projects/persistent-memory](https://github.com/OmerBilgin21/persistent-memory): one static Go binary, one SQLite store at `~/.mem/mem.db`, exposed as an MCP server. The pi side lives in `home-shared/.pi/agent/` (an `mcp.json` server entry plus `extensions/mem.ts`, which injects relevant facts on every prompt and runs a session-end learnings analyzer). The binary is machine-local build output, not stowed: build it in the persistent-memory repo and copy it to `~/.local/bin/mem`. The store is machine-local too and never enters this repo.
+
 ## Neovim Plugin Vendoring
 
 I use Neovim as my primary editor and vendor all plugins directly in this repo under `config-shared/nvim/plugin-code/` for resilience — so my editor works even if I'm unable to connect to upstream plugin code.

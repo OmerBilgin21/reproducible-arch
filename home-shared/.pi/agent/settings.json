@@ -1,7 +1,7 @@
 {
-  "defaultModel": "qwen3.8-27b-pi-lora",
+  "defaultModel": "qwen4-35b-a3b-ud-iq4_xs",
   "lastChangelogVersion": "1.5.2",
-  "defaultThinkingLevel": "low",
+  "defaultThinkingLevel": "medium",
   "thinkingBudgets": {
     "low": 64000,
     "medium": 64000,
@@ -13,10 +13,10 @@
   "extensions": [],
   "compaction": {
     "enabled": true,
-    "reserveTokens": 4096,
-    "keepRecentTokens": 8000
+    "reserveTokens": 252146,
+    "keepRecentTokens": 4000
   },
-  "defaultProvider": "aibox-lora",
+  "defaultProvider": "strata",
   "theme": "dark",
   "packages": [
     "npm:pi-vim-editor",
