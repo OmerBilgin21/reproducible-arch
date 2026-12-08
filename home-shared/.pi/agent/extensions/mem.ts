@@ -30,11 +30,10 @@ const INJECT_TIMEOUT_MS = 5_000;
 const TRANSCRIPT_TAIL_BYTES = 30_000;
 const MIN_TRANSCRIPT_CHARS = 1_000;
 const ANALYZER_LOG = join(homedir(), ".mem", "learnings.log");
-// mem's mcp.json exposure defaults to codemode (tools reached from codemode
-// scripts), so the allowlist names codemode plus the five mem tools: they are
-// declared directly when possible and always reachable from a script.
+// mem has direct exposure in mcp.json, so its five tools are declared to the
+// analyzer like built-ins.
 const ANALYZER_TOOLS =
-  "codemode,mcp__mem__search,mcp__mem__get_topic,mcp__mem__create_topic,mcp__mem__create_memory,mcp__mem__update_memory";
+  "mcp__mem__search,mcp__mem__get_topic,mcp__mem__create_topic,mcp__mem__create_memory,mcp__mem__update_memory";
 
 const ANALYZER_INSTRUCTIONS = [
   "The text below is the tail of a coding session that just ended.",
@@ -97,7 +96,7 @@ class MemClient {
     this.child.stdin?.write(JSON.stringify(msg) + "\n");
   }
 
-  private request(method: string, params: unknown, timeoutMs: number): Promise<RpcResponse> {
+  private async request(method: string, params: unknown, timeoutMs: number): Promise<RpcResponse> {
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
@@ -112,7 +111,7 @@ class MemClient {
     });
   }
 
-  private call(method: string, params: unknown, timeoutMs = INJECT_TIMEOUT_MS): Promise<RpcResponse> {
+  private async call(method: string, params: unknown, timeoutMs = INJECT_TIMEOUT_MS): Promise<RpcResponse> {
     return this.ready.then(() => this.request(method, params, timeoutMs));
   }
 
@@ -167,7 +166,7 @@ function transcriptFrom(ctx: ExtensionContext): string {
 function spawnAnalyzer(transcript: string) {
   mkdirSync(dirname(ANALYZER_LOG), { recursive: true });
   const logFd = openSync(ANALYZER_LOG, "a");
-  const child = spawn("pi", ["--tools", ANALYZER_TOOLS, "--print", ANALYZER_INSTRUCTIONS], {
+  const child = spawn("pi", ["--no-session", "--tools", ANALYZER_TOOLS, "--print", ANALYZER_INSTRUCTIONS], {
     detached: true,
     stdio: ["pipe", logFd, logFd],
     env: { ...process.env, MEM_ANALYZER: "1" },
