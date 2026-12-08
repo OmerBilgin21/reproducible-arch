@@ -22,8 +22,6 @@ chpwd_functions=(${chpwd_functions:#_mise_hook_chpwd})
 # shellcheck disable=SC2034
 typeset -U path PATH fpath
 
-export MANPAGER="sh -c 'awk '\''{ gsub(/\x1B\[[0-9;]*m/, \"\", \$0); gsub(/.\x08/, \"\", \$0); print }'\'' | bat -p -lman'"
-
 # Plugins
 zinit light zsh-users/zsh-syntax-highlighting
 zinit light zsh-users/zsh-completions
