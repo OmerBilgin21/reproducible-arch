@@ -1,8 +1,10 @@
 {
+  "autoEnableCodemode": false,
   "mcpServers": {
     "search-mcp": {
       "url": "https://aibox.tail430415.ts.net:3900/mcp",
-      "description": "Web search/fetch and German online-shopping research: Amazon.de search/pricing, price history, cross-shop comparison, review sources, MediaMarkt/Saturn store availability"
+      "description": "Web search/fetch and German online-shopping research: Amazon.de search/pricing, price history, cross-shop comparison, review sources, MediaMarkt/Saturn store availability",
+      "exposure": "direct"
     },
     "context7": {
       "command": "npx",
@@ -17,7 +19,12 @@
     "mem": {
       "command": "~/.local/bin/mem",
       "args": ["mcp"],
-      "description": "Long-term agent memory: topics of self-contained facts, hybrid search, duplicate-guarded writes. Search before non-trivial work; save decisions and corrections as facts."
+      "description": "Long-term agent memory: topics of self-contained facts, hybrid search, duplicate-guarded writes. Search before non-trivial work; save decisions and corrections as facts.",
+      "exposure": "direct",
+      "toolExposure": {
+        "inject": "hidden",
+        "clear_injected": "hidden"
+      }
     }
   }
 }
