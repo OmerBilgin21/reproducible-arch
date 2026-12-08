@@ -22,4 +22,5 @@ _darcs
 
 node_modules
 ^/\.pi/agent/extensions/(package|package-lock|tsconfig)\.json
-^/\.pi/agent/extensions/(eslint\.config\.mjs|\.prettierrc\.json)
+^/\.pi/agent/extensions/ask-user/tsconfig\.json
+^/\.pi/agent/extensions/(eslint\.config\.mjs|\.prettierrc\.json|\.prettierignore)
