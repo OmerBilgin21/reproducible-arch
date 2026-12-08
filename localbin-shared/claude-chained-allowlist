@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Claude Code PreToolUse hook adapter for allow-chained-allowlist (rules: ~/.config/agent-permissions/config.json).
+# With arguments, forwards them to the core (e.g. --decide "…", --dump-rules).
+
+set -uo pipefail
+
+core="${ALLOW_CHAINED_ALLOWLIST_BIN:-$HOME/.local/bin/allow-chained-allowlist}"
+git_wrapper="git-in.sh"
+
+if [ $# -gt 0 ]; then
+  "$core" --git-wrapper "$git_wrapper" "$@"
+  exit
+fi
+
+hook_input="$(cat)"
+
+core_input="$(jq -c '
+  .tool_name as $tool | (.tool_input // {}) as $in |
+  if $tool == "Bash" then {kind: "bash", command: ($in.command // "")}
+  elif ($tool | IN("Read", "Glob", "Grep", "LS")) then {kind: "read", path: ($in.file_path // $in.path // "")}
+  elif ($tool | IN("Edit", "Write", "MultiEdit")) then {kind: "write", path: ($in.file_path // "")}
+  elif $tool == "NotebookEdit" then {kind: "write", path: ($in.notebook_path // "")}
+  else {kind: "tool", name: $tool}
+  end' <<<"$hook_input")" || exit 0
+
+IFS=$'\t' read -r cwd mode < <(jq -r '[
+  (.cwd // env.HOME),
+  (.permission_mode // "default" |
+    if . == "plan" then "plan"
+    elif IN("acceptEdits", "auto", "bypassPermissions") then "edit"
+    else "default" end)
+] | @tsv' <<<"$hook_input")
+
+result="$(printf '%s' "$core_input" | "$core" --git-wrapper "$git_wrapper" --cwd "$cwd" --mode "$mode")" || exit 0
+[ -n "$result" ] || exit 0
+
+jq -c '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: .verdict, permissionDecisionReason: .reason}}' <<<"$result"
