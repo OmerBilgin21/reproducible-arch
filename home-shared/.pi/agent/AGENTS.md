@@ -22,6 +22,7 @@ If the `query-code` tool is available, use it when the docs do not answer an exa
 - Cite the file and line of the source you used
 <!-- context7 -->
 
+<!-- mem -->
 ### Memory (mem)
 
 - mem is the knowledgebase: the user's info, projects, company specifics, decisions and your lessons. "Knowledgebase" or "memory" from the user means mem.
@@ -41,3 +42,4 @@ If the `query-code` tool is available, use it when the docs do not answer an exa
 
 - Track steps within a session in the conversation.
 - For cross-session next steps, keep a fact like "next on <project>: …" in the project's topic. Update it as things move and delete it when done.
+<!-- mem -->
