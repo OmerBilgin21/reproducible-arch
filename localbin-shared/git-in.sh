@@ -14,22 +14,25 @@ SUBCOMMAND="$2"
 shift 2
 
 case " $SUBCOMMANDS " in
-  *" $SUBCOMMAND "*) ;;
-  *) echo "git-in.sh only runs read-only subcommands ($SUBCOMMANDS), not '$SUBCOMMAND'." >&2; exit 2 ;;
+*" $SUBCOMMAND "*) ;;
+*)
+  echo "git-in.sh only runs read-only subcommands ($SUBCOMMANDS), not '$SUBCOMMAND'." >&2
+  exit 2
+  ;;
 esac
 
 for ARG in "$@"; do
   case "$ARG" in
-    --output|--output=*|--ext-diff|--textconv|--filters|-O*|--open-files-in-pager*)
-      echo "git-in.sh refuses '$ARG': it writes files or runs programs from the repository's config." >&2
-      exit 2
-      ;;
+  --output | --output=* | --ext-diff | --textconv | --filters | -O* | --open-files-in-pager*)
+    echo "git-in.sh refuses '$ARG': it writes files or runs programs from the repository's config." >&2
+    exit 2
+    ;;
   esac
 done
 
 case "$SUBCOMMAND" in
-  diff|log|show) set -- --no-ext-diff --no-textconv "$@" ;;
-  blame) set -- --no-textconv "$@" ;;
+diff | log | show) set -- --no-ext-diff --no-textconv "$@" ;;
+blame) set -- --no-textconv "$@" ;;
 esac
 
 cd "$DIR"
