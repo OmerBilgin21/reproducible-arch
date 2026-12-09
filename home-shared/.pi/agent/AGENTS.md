@@ -43,3 +43,12 @@ If the `query-code` tool is available, use it when the docs do not answer an exa
 - Track steps within a session in the conversation.
 - For cross-session next steps, keep a fact like "next on <project>: …" in the project's topic. Update it as things move and delete it when done.
 <!-- mem -->
+
+Do not write inline scripts to execute. They are automatically denied.
+e.g:
+python3 - <<'EOF'
+import json
+...
+
+If an edit fails twice on the same text, don't retry it: use a shorter oldText without escaped quotes or backslashes, or rewrite the block with write.
+
