@@ -44,8 +44,11 @@ aur() {
 		# Convert newline-separated selections to space-separated for yay
 		echo "$pkg_names" | tr '\n' ' ' | xargs yay -S --noconfirm
 		sudo updatedb
-		show-done
 	fi
+}
+
+isWritten() {
+	awk -v t="$1" '$0 == t { print NR; f=1; exit } END { if (!f) print -1 }' "$repo_dir/installed-packages.txt"
 }
 
 pac() {
@@ -65,6 +68,19 @@ pac() {
 
 	if [[ -n "$pkg_names" ]]; then
 		echo "$pkg_names" | tr '\n' ' ' | xargs sudo pacman -S --noconfirm
+		local success=$?
+
+		if ((success == 0)); then
+			local packages="$repo_dir/installed-packages.txt" pkg
+			for pkg in ${(f)pkg_names}; do
+				if (($(isWritten "$pkg") == -1)); then
+					echo "$pkg" >>"$packages"
+				else
+					echo "$pkg already in $packages"
+				fi
+			done
+		fi
+
 	fi
 }
 
@@ -86,47 +102,20 @@ remove() {
 	if [[ -n "$pkg_names" ]]; then
 		# Convert newline-separated selections to space-separated for yay
 		echo "$pkg_names" | tr '\n' ' ' | xargs sudo pacman -Rns --noconfirm
+		local success=$?
+
+		if ((success == 0)); then
+			local packages="$repo_dir/installed-packages.txt" pkg n
+			for pkg in ${(f)pkg_names}; do
+				n=$(isWritten "$pkg")
+				if ((n == -1)); then
+					echo "$pkg not found in $packages but deletion succeeded"
+				else
+					sed -i "${n}d" "$packages"
+				fi
+			done
+		fi
 	fi
-}
-
-qwen36reason() {
-	GGML_METAL_BF16_DISABLE=1 llama serve -m ~/projects/aimodels/Qwen3.6-35B-A3B-UD-IQ4_NL.gguf \
-		--mmproj ~/projects/aimodels/mmproj-F16.gguf \
-		-c 262144 -fa on -np 1 \
-		--cache-type-k q8_0 --cache-type-v q8_0 \
-		--spec-type draft-mtp --spec-draft-n-max 3 \
-		--reasoning on \
-		--temp 0.6 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0 \
-		--ui-mcp-proxy \
-		--port 8081 --api-key moldere "$@"
-}
-
-qwen36noreason() {
-	llama serve -m ~/projects/aimodels/Qwen3.6-35B-A3B-UD-IQ4_NL.gguf \
-		-c 262144 -fa on -np 1 \
-		--cache-type-k q8_0 --cache-type-v q8_0 \
-		--temp 0.7 --top-p 0.8 --top-k 20 --presence-penalty 1.5 \
-		--reasoning off \
-		--ui-mcp-proxy \
-		--port 8081 --api-key moldere "$@"
-}
-
-qwen36vision() {
-	llama serve -m ~/projects/aimodels/Qwen3.6-35B-A3B-UD-IQ4_NL.gguf \
-		--mmproj ~/projects/aimodels/mmproj-F16.gguf \
-		-c 262144 -fa on -np 1 \
-		--cache-type-k q8_0 --cache-type-v q8_0 \
-		--temp 0.7 --top-p 0.8 --top-k 20 --presence-penalty 1.5 \
-		--ui-mcp-proxy \
-		--port 8081 --api-key moldere "$@"
-}
-
-claudeLocal() {
-	export CLAUDE_CODE_AUTO_COMPACT_WINDOW=250000
-	export ANTHROPIC_BASE_URL="https://oemer.tail430415.ts.net:8080"
-	export ANTHROPIC_AUTH_TOKEN="moldere"
-	unset ANTHROPIC_API_KEY
-	claude --settings '{"env":{"CLAUDE_CODE_ATTRIBUTION_HEADER":"0","CLAUDE_CODE_ENABLE_TELEMETRY":"0","CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC":"1"}}' --model bonsai2 --exclude-dynamic-system-prompt-sections "$@"
 }
 
 _lock_hash() {
@@ -179,16 +168,25 @@ tss() {
 	npx ts-node main.ts
 }
 
-# restart mac docker (cause it's fucked up bro)
-rmd() {
-	sudo pkill docker
-	sudo pkill -9 -f 'Docker Desktop'
-	sudo pkill -9 -f 'com.docker'
-	sudo pkill -9 -f docker
+if [[ "$OS" == "Darwin" ]]; then
+	# restart mac docker (cause it's fucked up bro)
+	rmd() {
+		sudo pkill docker
+		sudo pkill -9 -f 'Docker Desktop'
+		sudo pkill -9 -f 'com.docker'
+		sudo pkill -9 -f docker
 
-	sleep 2
+		sleep 2
 
-	command open -ga "Docker Desktop"
+		command open -ga "Docker Desktop"
+	}
+fi
+
+open() {
+	(
+		set +m
+		xdg-open "$@" >/dev/null 2>&1 </dev/null &
+	)
 }
 
 k() {
@@ -298,26 +296,6 @@ compress() {
 }
 
 alias decompress="tar -xzf"
-
-open() {
-	(
-		set +m
-		xdg-open "$@" >/dev/null 2>&1 </dev/null &
-	)
-}
-
-# Write iso file to sd card
-iso2sd() {
-	if [ $# -ne 2 ]; then
-		echo "Usage: iso2sd <input_file> <output_device>"
-		echo "Example: iso2sd ~/Downloads/ubuntu-25.04-desktop-amd64.iso /dev/sda"
-		echo -e "\nAvailable SD cards:"
-		lsblk -d -o NAME | grep -E '^sd[a-z]' | awk '{print "/dev/"$1}'
-	else
-		sudo dd bs=4M status=progress oflag=sync if="$1" of="$2"
-		sudo eject "$2"
-	fi
-}
 
 # Format an entire drive for a single partition using ext4
 format-drive() {
@@ -477,7 +455,7 @@ rollback() {
 	print "Done. To undo this rollback: sudo snapper -c $cfg undochange $safety..0"
 }
 
-# Pi checks npm for extension updates on every interactive start, and the notice
+# pi checks npm for extension updates on every interactive start, and the notice
 # sticks around until you actually update. --offline skips that check (and the
 # model-catalog refresh, which is moot with a hand-written models.json), while
 # the subcommands that genuinely need the network still get it.
