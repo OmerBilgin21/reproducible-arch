@@ -167,6 +167,7 @@ function spawnAnalyzer(transcript: string) {
   mkdirSync(dirname(ANALYZER_LOG), { recursive: true });
   const logFd = openSync(ANALYZER_LOG, "a");
   const child = spawn("pi", ["--no-session", "--tools", ANALYZER_TOOLS, "--print", ANALYZER_INSTRUCTIONS], {
+    cwd: homedir(),
     detached: true,
     stdio: ["pipe", logFd, logFd],
     env: { ...process.env, MEM_ANALYZER: "1" },
