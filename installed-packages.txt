@@ -3,7 +3,6 @@ base
 base-devel
 bind
 brave-origin-bin
-btop
 btrfs-progs
 caddy
 cdrtools
