@@ -13,23 +13,31 @@ if [ $# -gt 0 ]; then
 fi
 
 hook_input="$(cat)"
-
-core_input="$(jq -c '
-  .tool_name as $tool | (.tool_input // {}) as $in |
-  if $tool == "Bash" then {kind: "bash", command: ($in.command // "")}
-  elif ($tool | IN("Read", "Glob", "Grep", "LS")) then {kind: "read", path: ($in.file_path // $in.path // "")}
-  elif ($tool | IN("Edit", "Write", "MultiEdit")) then {kind: "write", path: ($in.file_path // "")}
-  elif $tool == "NotebookEdit" then {kind: "write", path: ($in.notebook_path // "")}
-  else {kind: "tool", name: $tool}
-  end' <<<"$hook_input")" || exit 0
+sandbox_enabled=false
+[ "${AGENT_SANDBOX:-}" = 1 ] && sandbox_enabled=true
 
 IFS=$'\t' read -r cwd mode < <(jq -r '[
   (.cwd // env.HOME),
   (.permission_mode // "default" |
     if . == "plan" then "plan"
-    elif IN("acceptEdits", "auto", "bypassPermissions") then "edit"
+    elif IN("acceptEdits", "bypassPermissions") then "edit"
     else "default" end)
 ] | @tsv' <<<"$hook_input")
+
+# Claude Code's sandbox profile is static and carries the edit-mode write set, so a Bash call only counts as running
+# in the engine's profile in edit mode, with the sandbox on and not bypassed for this call.
+core_input="$(jq -c --arg mode "$mode" --arg enabled "$sandbox_enabled" --arg plans "$HOME/.claude/plans" '
+  .tool_name as $tool | (.tool_input // {}) as $in |
+  (if $tool == "Bash" then {
+    kind: "bash",
+    command: ($in.command // ""),
+    sandboxed: ($mode == "edit" and $enabled == "true" and ($in.dangerouslyDisableSandbox // false) != true)
+  }
+  elif ($tool | IN("Read", "Glob", "Grep", "LS")) then {kind: "read", path: ($in.file_path // $in.path // "")}
+  elif ($tool | IN("Edit", "Write", "MultiEdit")) then {kind: "write", path: ($in.file_path // "")}
+  elif $tool == "NotebookEdit" then {kind: "write", path: ($in.notebook_path // "")}
+  else {kind: "tool", name: $tool}
+  end) + {planDir: $plans}' <<<"$hook_input")" || exit 0
 
 result="$(printf '%s' "$core_input" | "$core" --git-wrapper "$git_wrapper" --cwd "$cwd" --mode "$mode")" || exit 0
 [ -n "$result" ] || exit 0
