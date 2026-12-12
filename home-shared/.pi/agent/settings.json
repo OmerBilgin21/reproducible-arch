@@ -21,7 +21,6 @@
   "packages": [
     "npm:pi-vim-editor",
     "npm:cc-safety-net",
-    "npm:pi-voice-stt",
     "https://github.com/earendil-works/pi-claude-code"
   ]
 }
