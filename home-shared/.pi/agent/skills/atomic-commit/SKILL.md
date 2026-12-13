@@ -32,19 +32,15 @@ atomic-commit commit [--default-branch] "<message>" <path> [<path>...]
 
 ## Grouping rule
 
-Atomicity comes from **intent**, not from size or file count. One commit = one reason the change exists.
+Atomicity comes from **intent**, not from size, file count, or area. One commit = one reason the change exists.
 
-- A commit may touch 1 file or 20 — if they all serve the same purpose, they belong together.
+- **An area is not an intent.** Never group by layer, module, or location ("the persistence layer", "frontend changes", "config stuff"). If you cannot write the subject as one concrete action, you are grouping by area — split. `add persistence layer` is not a commit; `configure persistence db`, `add migration setup`, and `implement new repository` are three.
+- **When in doubt, split.** A small coherent commit is easier to review, revert, and bisect than a bundle. Bundling is the failure mode, not splitting: two changes can be separate commits and still each be reviewable on their own.
+- A commit may touch 1 file or 20 — if they all serve the same single purpose, they belong together. A purpose that spans files and layers (a new endpoint and its route registration) is one commit; three purposes in the same layer are three commits.
 - A single file may serve two purposes; that is fine, put it in whichever commit it mostly belongs to. **Do not** split hunks within a file, do not use `git add -p`, do not stage partial files. No surgical work.
-- Prefer fewer, coherent commits over many tiny ones. If unsure whether two changes are one topic, ask yourself: would a reviewer want to see them together? If yes, one commit.
+- The one real merge case: a change and the test that exists only because of it (bugfix + its regression test, new behavior + its test). Those share one intent.
 
-Typical topic boundaries:
-- a feature and the code it directly needs (types, DTOs, wiring)
-- a bugfix and its regression test
-- a refactor / rename sweep
-- config, tooling, dependency, or CI changes
-- docs
-- tests added for existing behavior
+Split test before committing a group: can you state its purpose in one short subject with one verb phrase? If the subject needs an "and" joining two unrelated actions, or you feel the need to say "various" or name a layer, split it.
 
 ## Steps
 
@@ -59,7 +55,7 @@ Typical topic boundaries:
 
 2. **Survey.** Run `atomic-commit status` and `atomic-commit diff` to see everything uncommitted, including untracked files. Read enough of the diff to understand *why* each change exists.
 
-3. **Plan the groups.** Assign every changed file to exactly one topic group. Show the user the plan as a short list (group → files → intended message) before committing.
+3. **Plan the groups.** Assign every changed file to exactly one group, one group per distinct intent — apply the grouping rule and its split test, and expect more groups than feels natural. Show the user the plan as a short list (group → files → intended message) before committing.
 
 4. **Commit each group in turn** — one call per group:
 
