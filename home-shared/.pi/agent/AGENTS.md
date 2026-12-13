@@ -54,5 +54,9 @@ To run git in another directory, do not use `cd <dir> && git <subcommand> ...` o
 
 If an edit fails twice on the same text, don't retry it: use a shorter oldText without escaped quotes or backslashes, or rewrite the block with write.
 
-When working with external packages or libraries, do not assume knowledge or do not think that your existing knowledge of it is correct. Always read man pages or documentation or whatever would have documentation for that piece of software that you are working with. There are several resources for this, as mentioned man pages are a source, context7 is a source, for go specifically go doc is a source, if nothing has it web searches are a source...etc 
+When working with external packages or libraries, do not assume knowledge or do not think that your existing knowledge of it is correct. Always read man pages or documentation or whatever would have documentation for that piece of software that you are working with. There are several resources for this, as mentioned man pages are a source, context7 is a source, for go specifically go doc is a source, if nothing has it web searches are a source...etc
 If you are not able to retrieve documentation/information about the said package or library, inform the user.
+
+Do not comment to code unless the intent of the code is not obvious.
+Comments that explain the obvious or describe what is being done somewhere is a sign of badly written code.
+Your code should be self explanatory via the way it's written the variable, function...etc names you use.
