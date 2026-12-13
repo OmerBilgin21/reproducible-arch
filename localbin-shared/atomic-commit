@@ -1,0 +1,169 @@
+#!/bin/bash
+# Single entry point for the atomic-commit skill: every git interaction it
+# needs goes through here, so the skill never runs bare git or gh itself.
+#
+#   atomic-commit info
+#   atomic-commit status
+#   atomic-commit diff
+#   atomic-commit log [count]
+#   atomic-commit commit [--default-branch] <message> <path>...
+#
+# `commit` stages and commits exactly the paths it is given. It cannot push,
+# amend, or skip hooks. It refuses empty, multi-line, over-90-character,
+# conventional-commit-prefixed, or ticket-prefixed messages. It refuses to
+# commit on the repository's default branch unless --default-branch is given
+# (personal projects with no reviewer commit straight to the default branch).
+
+set -euo pipefail
+
+die() {
+  echo "$1" >&2
+  exit "${2:-1}"
+}
+
+usage() {
+  sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+require_repo() {
+  git rev-parse --is-inside-work-tree >/dev/null 2>&1 || die "Not inside a git work tree." 2
+}
+
+current_branch() {
+  git branch --show-current
+}
+
+# origin/HEAD if it is set locally, otherwise main/master when such a branch
+# exists. Prints nothing when the default branch cannot be determined.
+resolve_default_branch() {
+  local d
+  d=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null | cut -d/ -f2- || true)
+  if [ -n "$d" ]; then
+    printf '%s\n' "$d"
+    return 0
+  fi
+  local candidate
+  for candidate in main master; do
+    if git show-ref --verify --quiet "refs/heads/$candidate"; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+cmd_info() {
+  local current default_branch
+  current=$(current_branch)
+  [ -n "$current" ] || die "Detached HEAD." 1
+
+  if default_branch=$(resolve_default_branch); then
+    if [ "$current" = "$default_branch" ]; then
+      echo "on_default: yes"
+    else
+      echo "on_default: no"
+    fi
+    echo "branch: $current"
+    echo "default: $default_branch"
+  else
+    echo "on_default: unknown"
+    echo "branch: $current"
+    echo "default: unknown (treating main/master as default)"
+  fi
+}
+
+cmd_status() {
+  git status --porcelain
+}
+
+cmd_diff() {
+  echo "--- unstaged ---"
+  git diff
+  echo
+  echo "--- staged ---"
+  git diff --staged
+}
+
+cmd_log() {
+  local count="${1:-}"
+  [ -n "$count" ] || count=10
+  git log --oneline -n "$count"
+}
+
+reject_message() {
+  local message="$1"
+
+  [ -n "${message//[[:space:]]/}" ] || die "Empty commit message." 2
+
+  case "$message" in
+  *$'\n'*) die "Commit message must be a single line, with no body." 2 ;;
+  esac
+
+  [ "${#message}" -le 90 ] ||
+    die "Commit message is ${#message} characters; keep it within 90." 2
+
+  case "$message" in
+  feat:* | fix:* | chore:* | docs:* | style:* | refactor:* | perf:* | test:* | build:* | ci:* | revert:*)
+    die "No conventional-commit prefixes (the user does not use them): '$message'" 2
+    ;;
+  esac
+
+  if printf '%s' "$message" | grep -Eq '^[A-Za-z][A-Za-z0-9]+-[0-9]+ '; then
+    die "No ticket-id prefixes in commit messages: '$message'" 2
+  fi
+}
+
+cmd_commit() {
+  local default_mode=no
+  local -a rest=()
+  local arg
+  for arg in "$@"; do
+    case "$arg" in
+    --default-branch) default_mode=yes ;;
+    *) rest+=("$arg") ;;
+    esac
+  done
+
+  [ "${#rest[@]}" -ge 2 ] || die "usage: atomic-commit commit [--default-branch] <message> <path>..." 2
+
+  local message="${rest[0]}"
+  local -a paths=("${rest[@]:1}")
+
+  reject_message "$message"
+
+  local current
+  current=$(current_branch)
+  [ -n "$current" ] || die "Detached HEAD. Check out a branch first." 2
+
+  local default_branch
+  if default_branch=$(resolve_default_branch) && [ "$current" = "$default_branch" ]; then
+    if [ "$default_mode" != "yes" ]; then
+      die "Refusing to commit: '$current' is this repository's default branch. Move these changes to a feature branch first, or rerun with --default-branch if this repo commits to its default branch." 1
+    fi
+    echo "Note: committing on the default branch '$current' (--default-branch mode)."
+  fi
+
+  # `--` stops flag parsing, so a path can never be read as an option.
+  git add -- "${paths[@]}" || die "git add failed for the given paths." 1
+
+  if git diff --cached --quiet -- "${paths[@]}"; then
+    die "Nothing staged for the given paths; no commit made." 1
+  fi
+
+  git commit -m "$message" -- "${paths[@]}"
+}
+
+if [ "$#" -lt 1 ]; then
+  usage >&2
+  exit 2
+fi
+
+case "$1" in
+info) require_repo; cmd_info ;;
+status) require_repo; cmd_status ;;
+diff) require_repo; cmd_diff ;;
+log) require_repo; cmd_log "${2:-}" ;;
+commit) require_repo; shift; cmd_commit "$@" ;;
+-h | --help | help) usage ;;
+*) usage >&2; exit 2 ;;
+esac
