@@ -4,7 +4,7 @@ Personal Arch Linux dotfiles for a KDE plasma desktop Includes my development to
 
 ## Agent memory (mem)
 
-My coding agents (pi, Claude Code) share `mem` — a local long-term memory built from [~/projects/persistent-memory](https://github.com/OmerBilgin21/persistent-memory): one static Go binary, one SQLite store at `~/.mem/mem.db`, exposed as an MCP server. The pi side lives in `home-shared/.pi/agent/` (an `mcp.json` server entry plus `extensions/mem.ts`, which injects relevant facts on every prompt and runs a session-end learnings analyzer). The binary is machine-local build output, not stowed: build it in the persistent-memory repo and copy it to `~/.local/bin/mem`. The store is machine-local too and never enters this repo.
+My coding agents (pi, Claude Code) share `mem` — a local long-term memory built from [~/projects/persistent-memory](https://github.com/OmerBilgin21/persistent-memory): one static Go binary, one SQLite store at `~/.mem/mem.db`, exposed as an MCP server. The pi side lives in `home-shared/.pi/agent/` (an `mcp.json` server entry plus `extensions/mem.ts`, which injects relevant facts on every prompt and resets them after compaction). The binary is machine-local build output, not stowed: build it in the persistent-memory repo and copy it to `~/.local/bin/mem`. The store is machine-local too and never enters this repo.
 
 ## Neovim Plugin Vendoring
 

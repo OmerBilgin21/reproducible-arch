@@ -36,7 +36,6 @@ If the `query-code` tool is available, use it when the docs do not answer an exa
 - A user correction becomes one fact: what you did wrong, how the user corrected it, the prevention rule. It goes in the project's topic, or in `agent corrections` when it's general.
 - Decisions become facts in the project or service topic: the decision and why.
 - Conventions, quirks, gotchas and non-obvious root causes become facts in the relevant topic.
-- A session-end analyzer (spawns automatically when a session ends) writes missed learnings into mem as a safety net. It doesn't replace writing them in real time.
 
 #### Progress across sessions
 
