@@ -23,6 +23,29 @@ alias exot='exit'
 alias exut='exit'
 alias d='n ~/Documents/log.txt'
 
+ai() {
+	sudo -v || return
+	make -C /home/oemer/projects/aistuff/search-mcp run </dev/null >/tmp/search-mcp.log 2>&1 &
+
+	local port pid log
+	for port in 3900 8080; do
+		log=/tmp/ts-$port.log
+		sudo tailscale serve --https=$port $port </dev/null >"$log" 2>&1 &
+		pid=$!
+		until grep -q 'Available within' "$log"; do
+			ps -p $pid >/dev/null || {
+				echo "tailscale serve
+  $port failed:"
+				cat "$log"
+				return 1
+			}
+			sleep 0.2
+		done
+	done
+
+	strata launch
+}
+
 aur() {
 	local fzf_args=(
 		--multi
@@ -468,4 +491,16 @@ pi() {
 		command pi --offline "$@"
 		;;
 	esac
+}
+
+# The sandbox profile comes fresh from the permission engine at every start, so config.json stays the only list.
+# AGENT_SANDBOX tells the claude-chained-allowlist hook that Bash runs in that profile.
+claude() {
+	local profile
+	profile="$(allow-chained-allowlist --sandbox-config --format claude --mode edit)" || return 1
+	if [[ -z "$profile" ]]; then
+		echo "claude: no sandbox profile from allow-chained-allowlist" >&2
+		return 1
+	fi
+	AGENT_SANDBOX=1 command claude --settings "$profile" "$@"
 }
