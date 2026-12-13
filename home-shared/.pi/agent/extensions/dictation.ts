@@ -22,12 +22,14 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 //   PI_DICTATE_BIN           audiocpp_cli binary      (default: ~/projects/aistuff/audio.cpp/audiocpp_cli)
 //   PI_DICTATE_MODEL         GGUF model path          (default: Qwen3-ASR-1.7B q8_0)
 //   PI_DICTATE_FFMPEG_INPUT  ffmpeg input args        (default: "-f pulse -i default")
+//   PI_DICTATE_THREADS       transcriber CPU threads  (default: 8)
 // The model takes ~1-3 s to load; audio buffers in the pipe meanwhile, so the
 // first partial lands ~5 s after you start speaking, not after the first word.
 
 const DEFAULT_CLI_BIN = "/home/oemer/projects/aistuff/audio.cpp/audiocpp_cli";
 const DEFAULT_MODEL = "/home/oemer/projects/aistuff/models/Qwen3-ASR-1.7B-GGUF/qwen3-asr-1.7b-q8_0.gguf";
 const DEFAULT_FFMPEG_INPUT = "-f pulse -i default";
+const DEFAULT_THREADS = 8;
 
 // How long to wait for the final transcript after the recorder stops before
 // killing the transcriber and settling for the partials.
@@ -69,8 +71,16 @@ export default function (pi: ExtensionAPI) {
     }
   };
 
+  // session_shutdown does not run when pi dies from an uncaught exception, so
+  // the children are also killed synchronously on process exit.
+  const killOnExit = () => {
+    kill(ffmpeg, "SIGKILL");
+    kill(cli, "SIGKILL");
+  };
+
   // Idempotent: safe from stop(), error handlers and session_shutdown alike.
   const cleanup = () => {
+    process.off("exit", killOnExit);
     if (finalTimer) {
       clearTimeout(finalTimer);
       finalTimer = undefined;
@@ -120,6 +130,11 @@ export default function (pi: ExtensionAPI) {
     const inputArgs = (process.env["PI_DICTATE_FFMPEG_INPUT"] ?? DEFAULT_FFMPEG_INPUT)
       .split(/\s+/)
       .filter((s) => s !== "");
+    const threads = Number(process.env["PI_DICTATE_THREADS"] ?? DEFAULT_THREADS);
+    if (!Number.isInteger(threads) || threads < 1) {
+      ctx.ui.notify(`dictation: PI_DICTATE_THREADS must be a positive integer`, "error");
+      return;
+    }
     if (!existsSync(model)) {
       ctx.ui.notify(`dictation: model not found: ${model}`, "error");
       return;
@@ -145,7 +160,7 @@ export default function (pi: ExtensionAPI) {
       "--backend",
       "cpu",
       "--threads",
-      "8",
+      String(threads),
       "--mode",
       "streaming",
       "--audio",
@@ -155,6 +170,10 @@ export default function (pi: ExtensionAPI) {
     ]);
     const myFfmpeg = ffmpeg;
     const myCli = cli;
+    process.on("exit", killOnExit);
+    // Without a listener, an EPIPE from writing to a dead transcriber is
+    // thrown as an uncaught exception and takes pi down with it.
+    myCli.stdin.on("error", () => {});
     myFfmpeg.stdout.pipe(myCli.stdin);
     tapStderr(myFfmpeg);
     tapStderr(myCli);
@@ -192,13 +211,14 @@ export default function (pi: ExtensionAPI) {
       }
     });
     myCli.on("exit", (code) => {
+      // A previous session's late exit must not resolve this session's stop().
+      if (cli !== myCli) return;
       if (cliExitedResolve) {
         const resolve = cliExitedResolve;
         cliExitedResolve = undefined;
         resolve();
         return;
       }
-      if (cli !== myCli) return; // already finalized or killed
       notifyFailure("transcriber died mid-recording", code);
     });
   };
