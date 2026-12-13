@@ -1,6 +1,6 @@
 # reproducible-arch
 
-Personal Arch Linux dotfiles for a KDE plasma + NVIDIA setup. Includes my development tooling alongside.
+Personal Arch Linux dotfiles for a KDE plasma desktop Includes my development tooling alongside.
 
 ## Agent memory (mem)
 

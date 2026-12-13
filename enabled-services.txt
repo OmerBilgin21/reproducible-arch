@@ -9,9 +9,6 @@ docker.service                    enabled disabled
 greetd.service                    enabled disabled
 iwd.service                       enabled disabled
 limine-snapper-sync.service       enabled disabled
-nvidia-hibernate.service          enabled disabled
-nvidia-resume.service             enabled disabled
-nvidia-suspend.service            enabled disabled
 systemd-network-generator.service enabled enabled
 systemd-networkd.service          enabled enabled
 systemd-resolved.service          enabled enabled

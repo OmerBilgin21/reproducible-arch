@@ -4,14 +4,14 @@ This file provides guidance to AI agents when working with code in this reposito
 
 ## What this repo is
 
-Personal Arch Linux dotfiles for a KDE Plasma + Krohnkite (tiling) + NVIDIA setup, plus the development tooling that goes with it (Neovim, zsh, Go CLIs, agent configs). The repo lives at `~/reproducible-arch` and is deployed into `$HOME` with GNU stow — several files reference that absolute path, so it is effectively a fixed location.
+Personal Arch Linux dotfiles for a KDE Plasma + Krohnkite (tiling), plus the development tooling that goes with it (Neovim, zsh, Go CLIs, agent configs). The repo lives at `~/reproducible-arch` and is deployed into `$HOME` with GNU stow — several files reference that absolute path, so it is effectively a fixed location.
 
 It is a dotfiles repo, not an application: there is no build system, no test suite, and no CI. Editing a file here only affects the live system after a (re-)stow, or immediately if the file is already symlinked.
 
 ## Commands
 
 ```bash
-./setup.sh              # full bootstrap: pacman + AUR + mise + stow + optional NVIDIA setup
+./setup.sh              # full bootstrap: pacman + AUR + mise + stow
 ./stow.sh               # link configs into $HOME (idempotent-ish, used on fresh machines)
 ./re-stow.sh            # unstow + restow everything — use this after changes
 ./kde-krohnkite-setup.sh # one-off, hand-invoked: applies Krohnkite/KWin keybinds and input niceties via kwriteconfig6 (not wired into stow/setup; see its header for re-run caveats)

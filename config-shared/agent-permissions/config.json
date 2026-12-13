@@ -192,8 +192,7 @@
       "stow *",
       "./stow.sh",
       "./re-stow.sh",
-      "./setup.sh",
-      "./nvidia.sh"
+      "./setup.sh"
     ],
     "tools": []
   },

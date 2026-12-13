@@ -1,4 +1,7 @@
 7zip
+amdgpu_top
+amd-ucode
+aria2
 base
 base-devel
 bind
@@ -19,7 +22,6 @@ docker-compose
 dolphin
 dust
 efibootmgr
-egl-wayland
 emacs
 evince
 fastfetch
@@ -43,6 +45,7 @@ gum
 gvfs-mtp
 gvfs-smb
 gwenview
+htop
 ifuse
 intel-ucode
 intltool
@@ -52,12 +55,11 @@ kate
 less
 lib32-gamemode
 lib32-mangohud
-lib32-nvidia-utils
+lib32-vulkan-radeon
 libguestfs
 libpulse
 libqalculate
 libreoffice-fresh
-libva-nvidia-driver
 libyaml
 linux
 linux-firmware
@@ -76,12 +78,10 @@ noto-fonts-cjk
 noto-fonts-emoji
 noto-fonts-extra
 nss-mdns
-nvidia-container-toolkit
-nvidia-open-dkms
-nvidia-utils
 nvm
 okular
 pacman-contrib
+patchelf
 pipewire
 pipewire-alsa
 pipewire-jack
@@ -99,9 +99,6 @@ qalculate-gtk
 qt5-wayland
 reflector
 rlwrap
-rofi
-rofi-calc
-rofimoji
 rsync
 rust
 screen
@@ -121,11 +118,13 @@ tree-sitter-cli
 ttf-cascadia-mono-nerd
 ttf-dejavu
 ttf-jetbrains-mono-nerd
+tuicr
 ufw
 unixodbc
 unzip
 usage
 usbmuxd
+vulkan-radeon
 webkit2gtk-4.1
 wev
 wezterm

@@ -60,18 +60,4 @@ echo "Restoring user configs..."
 ensurePac stow
 "$bakDir/stow.sh"
 
-read -r -p "Setup NVIDIA? (y/n)" confirm
-if [[ "$confirm" =~ ^[Yy]$ ]]; then
-  echo "starting nvidia setup..."
-
-  echo "installing required packages for nvidia setup..."
-  ensurePac nvidia-open-dkms
-  ensurePac nvidia-utils
-  ensurePac libva-nvidia-driver
-  ensurePac nvidia-container-toolkit
-  echo "nvidia package installations done, running nvidia setup script..."
-
-  "$bakDir/nvidia.sh"
-fi
-
 echo "Done."
