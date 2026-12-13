@@ -32,6 +32,9 @@ return {
       local right_side_offcanvas_terminal_setup = {
         direction = "vertical",
         hidden = true,
+        size = function()
+          return math.floor(vim.o.columns * 0.5)
+        end,
         title = "AI Assistant",
         scroll_on_output = false,
         shade_terminals = false,
@@ -195,7 +198,7 @@ return {
           tuicr.toggle_claude()
           return
         end
-        claude:toggle()
+        claude:toggle(math.floor(vim.o.columns * 0.5))
       end)
 
       vim.keymap.set({ "n", "t" }, "<C-b>", function()
@@ -203,7 +206,7 @@ return {
       end, { desc = "toggle claude in a tab" })
 
       vim.keymap.set({ "n", "t" }, "<C-a>", function()
-        free_offcanvas:toggle()
+        free_offcanvas:toggle(math.floor(vim.o.columns * 0.5))
       end)
     end,
   },
