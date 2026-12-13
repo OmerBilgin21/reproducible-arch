@@ -1,47 +1,25 @@
-import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { spawn } from "node:child_process";
-import { mkdirSync, openSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 
 // Wires mem (~/projects/persistent-memory) into pi:
 //
 //   - every user prompt is sent to mem's `inject` tool; the facts mem picks
-//     are added to the run as a hidden custom message ("mem: memories
+//     are added to the run as a custom message ("mem: memories
 //     related to this prompt"). This is the pi equivalent of Claude Code's
 //     UserPromptSubmit hook.
 //   - after a compaction, the session's seen facts are cleared so already
 //     shown memories can come back (equivalent of the SessionStart/compact
 //     hook calling clear_injected).
-//   - when a session really ends (quit / new / resume), a background
-//     `pi --print` run reads the transcript tail and saves the reusable
-//     learnings the session missed (the SessionEnd safety net).
 //
 // The agent's own mem tools come from the `mem` server in mcp.json; this
 // extension keeps one private `mem mcp` child for inject/clear_injected,
 // because event handlers cannot call MCP tools. Both processes share
 // ~/.mem/mem.db safely (WAL).
-//
-// MEM_ANALYZER=1 turns the whole extension off — the safety-net run below
-// must not inject, spawn a child, or analyze itself.
 
 const MEM_BIN = process.env["MEM_BIN"] ?? join(homedir(), ".local/bin/mem");
 const INJECT_TIMEOUT_MS = 5_000;
-const TRANSCRIPT_TAIL_BYTES = 30_000;
-const MIN_TRANSCRIPT_CHARS = 1_000;
-const ANALYZER_LOG = join(homedir(), ".mem", "learnings.log");
-// mem has direct exposure in mcp.json, so its five tools are declared to the
-// analyzer like built-ins.
-const ANALYZER_TOOLS =
-  "mcp__mem__search,mcp__mem__get_topic,mcp__mem__create_topic,mcp__mem__create_memory,mcp__mem__update_memory";
-
-const ANALYZER_INSTRUCTIONS = [
-  "The text below is the tail of a coding session that just ended.",
-  "Save the reusable learnings it missed as mem facts: root causes, conventions, quirks, gotchas, user corrections, and decisions.",
-  "Each fact must be self-contained (understandable with no context), one point, under 539 bytes, in the topic for its project, service or subject; create a topic when none fits.",
-  'Search mem first and update an existing fact instead of adding a near-duplicate. On a "did you mean" rejection, use the suggestion, or resend with force only when the fact really is different.',
-  "Do not save facts the session already stored, or generic knowledge. If nothing was missed, write nothing.",
-].join(" ");
 
 // --- minimal MCP stdio client -------------------------------------------------
 
@@ -52,15 +30,30 @@ interface RpcResponse {
   error?: { message?: string };
 }
 
+interface PendingRequest {
+  resolve: (resp: RpcResponse) => void;
+  reject: (err: Error) => void;
+}
+
 class MemClient {
   private nextId = 1;
-  private readonly pending = new Map<number, (resp: RpcResponse) => void>();
+  private readonly pending = new Map<number, PendingRequest>();
   private buffer = "";
-  private ready: Promise<void>;
+  private readonly ready: Promise<void>;
 
   constructor(private readonly child: ReturnType<typeof spawn>) {
-    child.stdout?.on("data", (chunk: Buffer) => {
-      this.buffer += chunk.toString();
+    child.stdin?.on("error", () => {
+      this.failPending(new Error("mem stdin closed"));
+    });
+    child.on("error", (err) => {
+      this.failPending(err);
+    });
+    child.on("exit", () => {
+      this.failPending(new Error("mem exited"));
+    });
+    child.stdout?.setEncoding("utf8");
+    child.stdout?.on("data", (chunk: string) => {
+      this.buffer += chunk;
       let nl: number;
       while ((nl = this.buffer.indexOf("\n")) >= 0) {
         const line = this.buffer.slice(0, nl).trim();
@@ -73,7 +66,7 @@ class MemClient {
           continue;
         }
         if (msg.id !== undefined) {
-          this.pending.get(msg.id)?.(msg);
+          this.pending.get(msg.id)?.resolve(msg);
           this.pending.delete(msg.id);
         }
       }
@@ -88,8 +81,16 @@ class MemClient {
       },
       10_000,
     ).then(() => {
-      this.child.stdin?.write(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) + "\n");
+      this.send({ jsonrpc: "2.0", method: "notifications/initialized" });
     });
+    // callers see the rejection through call(); this only keeps a failed
+    // handshake from becoming an unhandled rejection before the first prompt
+    this.ready.catch(() => {});
+  }
+
+  private failPending(err: Error) {
+    for (const { reject } of this.pending.values()) reject(err);
+    this.pending.clear();
   }
 
   private send(msg: object) {
@@ -103,9 +104,15 @@ class MemClient {
         this.pending.delete(id);
         reject(new Error(`${method} timed out after ${String(timeoutMs)}ms`));
       }, timeoutMs);
-      this.pending.set(id, (resp) => {
-        clearTimeout(timer);
-        resolve(resp);
+      this.pending.set(id, {
+        resolve: (resp) => {
+          clearTimeout(timer);
+          resolve(resp);
+        },
+        reject: (err) => {
+          clearTimeout(timer);
+          reject(err);
+        },
       });
       this.send({ jsonrpc: "2.0", id, method, params });
     });
@@ -137,54 +144,9 @@ class MemClient {
   }
 }
 
-// --- transcript for the session-end analyzer ----------------------------------
-
-function transcriptFrom(ctx: ExtensionContext): string {
-  const parts: string[] = [];
-  let userMessages = 0;
-  for (const entry of ctx.sessionManager.getEntries()) {
-    if (entry.type !== "message") continue;
-    const msg = entry.message;
-    if (msg.role !== "user" && msg.role !== "assistant") continue;
-    const content = (msg as { content?: unknown }).content;
-    if (!Array.isArray(content)) continue;
-    const text = content
-      .filter((c): c is { type: "text"; text: string } => (c as { type?: string }).type === "text")
-      .map((c) => c.text)
-      .join("\n")
-      .trim();
-    if (!text) continue;
-    if (msg.role === "user") userMessages++;
-    parts.push(`## ${msg.role}\n${text}`);
-  }
-  if (userMessages < 2) return "";
-  const full = parts.join("\n\n");
-  if (full.length < MIN_TRANSCRIPT_CHARS) return "";
-  return full.slice(-TRANSCRIPT_TAIL_BYTES);
-}
-
-function spawnAnalyzer(transcript: string) {
-  mkdirSync(dirname(ANALYZER_LOG), { recursive: true });
-  const logFd = openSync(ANALYZER_LOG, "a");
-  const child = spawn("pi", ["--no-session", "--tools", ANALYZER_TOOLS, "--print", ANALYZER_INSTRUCTIONS], {
-    cwd: homedir(),
-    detached: true,
-    stdio: ["pipe", logFd, logFd],
-    env: { ...process.env, MEM_ANALYZER: "1" },
-  });
-  child.on("error", () => {
-    // pi not on PATH or spawn failed; the log stays empty
-  });
-  child.stdin?.on("error", () => {});
-  child.stdin?.end(transcript);
-  child.unref();
-}
-
 // --- extension -----------------------------------------------------------------
 
 export default function (pi: ExtensionAPI) {
-  if (process.env["MEM_ANALYZER"]) return; // safety-net run: stay completely inert
-
   let client: MemClient | null = null;
   let injecting = false;
   let warned = false;
@@ -215,7 +177,7 @@ export default function (pi: ExtensionAPI) {
       });
       if (!text) return;
       return {
-        message: { customType: "mem", content: text, display: false },
+        message: { customType: "mem", content: text, display: true },
       };
     } catch {
       // mem hiccup: let the prompt through without injection
@@ -236,12 +198,9 @@ export default function (pi: ExtensionAPI) {
     }
   });
 
-  pi.on("session_shutdown", (event, ctx) => {
+  pi.on("session_shutdown", () => {
     const current = client;
     client = null;
     current?.close();
-    if (event.reason !== "quit" && event.reason !== "new" && event.reason !== "resume") return;
-    const transcript = transcriptFrom(ctx);
-    if (transcript) spawnAnalyzer(transcript);
   });
 }
