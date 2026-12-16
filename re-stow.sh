@@ -10,12 +10,15 @@ stow -D -t ~/.local/bin localbin-shared
 stow -D -t ~/.emacs.d emacs
 stow -D -t ~/ zsh
 stow -D --no-folding -t ~/ home-shared
+stow -D --no-folding -t ~/.claude claude-code
 
 stow -t ~/.config config-shared
 stow -t ~/.local/bin localbin-shared
 stow -t ~/.emacs.d emacs
 stow -t ~/ zsh
 stow --no-folding -t ~/ home-shared
+mkdir -p ~/.claude
+stow --no-folding -t ~/.claude claude-code
 
 if [[ "$OS" == "Linux" ]]; then
   stow -D -t ~/ home-linux
