@@ -1,3 +1,0 @@
-Do not comment into code unless the intent of the code is not understandable at a first glance.
-When you are unsure about something or require up-to-date information to accomplish a task, try to use context7 plugin, if that does not have the information you seek, use web search.
-To run git in another directory, do not use `cd <dir> && git <subcommand> ...` or `git -C <dir> ...`. Use `git-in.sh <dir> <subcommand> [args...]` instead. It only allows read-only subcommands (log, show, diff, status, blame, ls-files, ls-tree, describe, shortlog, cat-file, grep, rev-parse) and disables repo hooks, filters and external diff tools. For git commands that change things, run them from the current working directory as usual.
