@@ -191,19 +191,16 @@ tss() {
 	npx ts-node main.ts
 }
 
-if [[ "$OS" == "Darwin" ]]; then
-	# restart mac docker (cause it's fucked up bro)
-	rmd() {
-		sudo pkill docker
-		sudo pkill -9 -f 'Docker Desktop'
-		sudo pkill -9 -f 'com.docker'
-		sudo pkill -9 -f docker
+rmd() {
+	sudo pkill docker
+	sudo pkill -9 -f 'Docker Desktop'
+	sudo pkill -9 -f 'com.docker'
+	sudo pkill -9 -f docker
 
-		sleep 2
+	sleep 2
 
-		command open -ga "Docker Desktop"
-	}
-fi
+	command open -ga "Docker Desktop"
+}
 
 open() {
 	(
