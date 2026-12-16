@@ -42,7 +42,7 @@ return {
 
       -- --offline skips pi's startup update checks. toggleterm spawns through a
       -- non-interactive shell, so the pi() wrapper in .zsh_aliases never applies here.
-      local claude_cmd = is_home() and "pi --offline" or "claude"
+      local claude_cmd = "pi --offline"
 
       local claude_setup = vim.tbl_extend("force", {}, right_side_offcanvas_terminal_setup, {
         cmd = claude_cmd,
