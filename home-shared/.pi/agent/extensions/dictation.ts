@@ -1,5 +1,6 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { existsSync } from "node:fs";
+import { homedir } from "node:os";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 
 // Voice dictation into the editor: alt+r or /dictate toggles a live recording.
@@ -21,14 +22,14 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 // Config (env vars, read when recording starts):
 //   PI_DICTATE_BIN           audiocpp_cli binary      (default: ~/projects/aistuff/audio.cpp/audiocpp_cli)
 //   PI_DICTATE_MODEL         GGUF model path          (default: Qwen3-ASR-1.7B q8_0)
-//   PI_DICTATE_FFMPEG_INPUT  ffmpeg input args        (default: "-f pulse -i default")
+//   PI_DICTATE_FFMPEG_INPUT  ffmpeg input args        (default: "-f pulse -i default" on linux, "-f avfoundation -i none:1" on macOS)
 //   PI_DICTATE_THREADS       transcriber CPU threads  (default: 8)
 // The model takes ~1-3 s to load; audio buffers in the pipe meanwhile, so the
 // first partial lands ~5 s after you start speaking, not after the first word.
 
-const DEFAULT_CLI_BIN = "/home/oemer/projects/aistuff/audio.cpp/audiocpp_cli";
-const DEFAULT_MODEL = "/home/oemer/projects/aistuff/models/Qwen3-ASR-1.7B-GGUF/qwen3-asr-1.7b-q8_0.gguf";
-const DEFAULT_FFMPEG_INPUT = "-f pulse -i default";
+const DEFAULT_CLI_BIN = `${homedir()}/projects/aistuff/audio.cpp/audiocpp_cli`;
+const DEFAULT_MODEL = `${homedir()}/projects/aistuff/models/Qwen3-ASR-1.7B-GGUF/qwen3-asr-1.7b-q8_0.gguf`;
+const DEFAULT_FFMPEG_INPUT = process.platform === "darwin" ? "-f avfoundation -i none:1" : "-f pulse -i default";
 const DEFAULT_THREADS = 8;
 
 // How long to wait for the final transcript after the recorder stops before
