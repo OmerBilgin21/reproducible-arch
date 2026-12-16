@@ -119,6 +119,7 @@
       "STAGE=staging *"
     ],
     "tools": [
+      "subagent",
       "mcp__plugin_datadog_mcp__search_datadog_logs",
       "mcp__plugin_datadog_mcp__search_datadog_sdk",
       "mcp__claude_ai_Atlassian_Rovo__getJiraIssue",
