@@ -1,0 +1,177 @@
+{
+  "respectGitignore": false,
+  "env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "0",
+    "DISABLE_ERROR_REPORTING": "1",
+    "DISABLE_TELEMETRY": "1",
+    "USE_BUILTIN_RIPGREP": "0",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+    "DISABLE_AUTOUPDATER": "1",
+    "DISABLE_BUG_COMMAND": "1",
+    "DISABLE_NON_ESSENTIAL_MODEL_CALLS": "1",
+    "DISABLE_INSTALLATION_CHECKS": "1",
+    "CLAUDE_CODE_DISABLE_TERMINAL_TITLE": "1",
+    "CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN": "1",
+    "PLAYWRIGHT_MCP_BROWSER": "chromium",
+    "PLAYWRIGHT_MCP_OUTPUT_DIR": "$HOME/.cache/playwright-mcp/output",
+    "PLAYWRIGHT_MCP_ISOLATED": "true",
+    "PLAYWRIGHT_MCP_STORAGE_STATE": "$HOME/.conig/playwright-mcp/j5-storage-state.json"
+  },
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "permissions": {
+    "defaultMode": "default",
+    "disableAutoMode": "disable"
+  },
+  "model": "opus[1m]",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.local/bin/claude-chained-allowlist",
+            "statusMessage": "Checking allowlist..."
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash $HOME/.local/bin/claude-format.sh 2>/dev/null || true",
+            "statusMessage": "Formatting..."
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "mem",
+            "tool": "inject",
+            "input": {
+              "prompt": "${prompt}",
+              "session_id": "${session_id}"
+            }
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat $HOME/.claude/hookSpecificOutput.json"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "mem",
+            "tool": "clear_injected",
+            "input": {
+              "session_id": "${session_id}"
+            }
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CLAUDE_NESTED_RUN\" ] || afplay /System/Library/Sounds/Glass.aiff",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt|idle_prompt|agent_needs_input|agent_completed|elicitation_dialog|elicitation_url_dialog",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash $HOME/.local/bin/play-sound.sh",
+            "async": true
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "$HOME/.claude/claude-status-bar.sh"
+  },
+  "enabledPlugins": {
+    "typescript-lsp@claude-plugins-official": true,
+    "lua-lsp@claude-plugins-official": true,
+    "claude-code-setup@claude-plugins-official": true,
+    "context7@claude-plugins-official": true,
+    "gopls-lsp@claude-plugins-official": true,
+    "sentry@claude-plugins-official": true,
+    "skill-creator@claude-plugins-official": true,
+    "playwright@anthropic-plugin-directory": true,
+    "revenuecat@claude-plugins-official": true,
+    "atlassian@claude-plugins-official": true,
+    "datadog@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "anthropic-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/skills"
+      }
+    }
+  },
+  "autoCompactWindow": 1000000,
+  "outputStyle": "Concise",
+  "spinnerTipsEnabled": false,
+  "alwaysThinkingEnabled": true,
+  "effortLevel": "xhigh",
+  "promptSuggestionEnabled": false,
+  "awaySummaryEnabled": false,
+  "agentPushNotifEnabled": true,
+  "prefersReducedMotion": true,
+  "autoMemoryEnabled": false,
+  "disableAutoMode": "disable",
+  "editorMode": "vim",
+  "preferredNotifChannel": "auto",
+  "switchModelsOnFlag": true,
+  "autoScrollEnabled": false,
+  "fileCheckpointingEnabled": false,
+  "useAutoModeDuringPlan": false,
+  "voiceEnabled": true,
+  "disableBypassPermissionsMode": true,
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": "auto"
+    }
+  },
+  "disableAgentView": true
+}

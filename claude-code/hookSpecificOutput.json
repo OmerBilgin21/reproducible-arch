@@ -1,0 +1,6 @@
+{
+  "hookSpecificOutput": {
+    "hookEventName": "SubagentStart",
+    "additionalContext": "To run git in a directory other than your current one, call ~/.claude/scripts/git-in.sh <dir> <subcommand> [args...] as its own Bash call, not chained with other commands. It cds into <dir> and runs one read-only git subcommand: log, show, diff, status, blame, ls-files, ls-tree, describe, shortlog, cat-file, grep or rev-parse. Example: ~/.claude/scripts/git-in.sh ~/projects/order-service log -5 --oneline. Never chain cd <dir> && git ...; that is blocked."
+  }
+}
