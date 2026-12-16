@@ -17,5 +17,5 @@
     "noPropertyAccessFromIndexSignature": true
   },
   "include": ["**/*.ts"],
-  "exclude": ["node_modules", "ask-user"]
+  "exclude": ["node_modules", "ask-user", "subagent"]
 }

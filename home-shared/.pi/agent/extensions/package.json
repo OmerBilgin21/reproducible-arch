@@ -2,7 +2,7 @@
   "name": "pi-extensions",
   "private": true,
   "scripts": {
-    "tsc": "tsc && tsc -p ask-user",
+    "tsc": "tsc && tsc -p ask-user && tsc -p subagent",
     "lint": "eslint .",
     "format": "prettier --write ."
   },
