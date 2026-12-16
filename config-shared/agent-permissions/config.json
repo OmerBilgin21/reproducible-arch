@@ -242,6 +242,7 @@
   "sandbox": {
     "read": [
       "~/.gitconfig",
+      "~/.config/agent-permissions/config.json",
       "~/.config/git",
       "~/.local/share/mise",
       "~/.local/bin",
@@ -256,6 +257,7 @@
         ".git",
         ".pi",
         "~/.gitconfig",
+        "~/.config/agent-permissions/config.json",
         "~/.config/git",
         ".envrc"
       ],
