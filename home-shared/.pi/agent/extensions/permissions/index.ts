@@ -137,7 +137,7 @@ export default function (pi: ExtensionAPI) {
       ...(bash.promptGuidelines ?? []),
       "bash runs in a sandbox: project directories are writable only in build mode, the rest of the home " +
         "directory is not readable, network only to approved hosts, .git is read-only (the user does all git " +
-        "mutations). A <sandbox_violations> block in the output says what was blocked; do not retry blocked " +
+        "mutations, except `atomic-commit commit` from the atomic-commit skill, which runs via host_bash). A <sandbox_violations> block in the output says what was blocked; do not retry blocked " +
         "actions in another form.",
     ],
     execute: (id, params, signal, onUpdate, ctx) => {
@@ -156,7 +156,8 @@ export default function (pi: ExtensionAPI) {
     description:
       "Run a bash command OUTSIDE the sandbox, directly on the host. Every call is checked by the permission " +
       "engine and usually needs user approval. Use only when sandboxed bash cannot do the job (for example it " +
-      "needs a file or network host the sandbox blocks). Never use it for git mutations.",
+      "needs a file or network host the sandbox blocks). Never use it for git mutations, except " +
+      "`atomic-commit commit` when running the atomic-commit skill.",
     promptSnippet: "Run a bash command on the host outside the sandbox (needs approval; last resort)",
     promptGuidelines: ["Prefer bash. Use host_bash only after bash was blocked by the sandbox and the task needs it."],
     execute: (id, params, signal, onUpdate, ctx) =>

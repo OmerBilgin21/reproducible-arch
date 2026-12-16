@@ -28,6 +28,8 @@ atomic-commit log [count]                       # oneline log, default 10
 atomic-commit commit [--default-branch] "<message>" <path> [<path>...]
 ```
 
+**Where to run it:** `info`, `status`, `diff` and `log` run in the normal sandboxed `bash`. `commit` must run with `host_bash`, because the sandbox keeps `.git` read-only and `git add` cannot take the index lock there. This is the one sanctioned git mutation through `host_bash`; nothing else goes through it.
+
 **Never run bare `git` commands and never run `gh`.** No `git status`, no `git diff`, no `git log`, no `git branch`, no `gh repo view` — the script covers all of it. `atomic-commit commit` stages exactly the paths you name and commits exactly those paths, so a dirty index cannot contaminate a group. It refuses on the default branch (unless `--default-branch`), on empty, multi-line, over-90-character, conventional-commit-prefixed (`feat:`, `fix:`, `chore:`, …) or ticket-prefixed (`PHO-5739 …`) messages, and when the named paths stage nothing. There are no other flags — it cannot push, amend, or skip hooks. If the script refuses, read its message and fix the cause rather than reaching for raw git.
 
 ## Grouping rule
@@ -57,7 +59,7 @@ Split test before committing a group: can you state its purpose in one short sub
 
 3. **Plan the groups.** Assign every changed file to exactly one group, one group per distinct intent — apply the grouping rule and its split test, and expect more groups than feels natural. Show the user the plan as a short list (group → files → intended message) before committing.
 
-4. **Commit each group in turn** — one call per group:
+4. **Commit each group in turn** — one `host_bash` call per group:
 
    ```
    atomic-commit commit "<message>" <path> [<path>...]
