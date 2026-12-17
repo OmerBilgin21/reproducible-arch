@@ -41,8 +41,12 @@ config.window_close_confirmation = "NeverPrompt"
 config.send_composed_key_when_right_alt_is_pressed = false
 config.send_composed_key_when_left_alt_is_pressed = false
 
+-- Lets apps (pi, etc.) distinguish shift+enter (\x1b[13;2u) from plain enter.
+config.enable_kitty_keyboard = true
+
 config.keys = {
-  { key = "Enter", mods = "SHIFT", action = wezterm.action({ SendString = "\x1b\r" }) },
+  -- Alt+Enter queues a follow-up in pi; send the extended-keys encoding.
+  { key = "Enter", mods = "ALT", action = wezterm.action({ SendString = "\x1b[13;3u" }) },
 }
 
 return config
