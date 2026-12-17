@@ -246,6 +246,7 @@
       "~/.config/agent-permissions/config.json",
       "~/.config/git",
       "~/.local/share/mise",
+      "~/.local/share/nvim/mason/bin",
       "~/.local/bin",
       "~/go/bin",
       "~/.pi/agent/skills",
