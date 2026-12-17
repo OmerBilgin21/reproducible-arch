@@ -4,13 +4,14 @@
     "~/projects",
     "~/playground",
     "~/reproducible-arch",
-    "~/Documents/Obsidian Vault/ai-knowledgebase"
+    "~/Documents/Obsidian Vault/ai-knowledgebase",
+    "~/.local/share/tuicr"
   ],
   "allow": {
     "bash": [
-      "tuicr review list*",
-      "tuicr review add",
-      "tuicr review comments",
+      "tmux list-panes *",
+      "tmux split-window *",
+      "tuicr *",
       "~/.local/bin/allow-chained-allowlist *",
       "./allow-chained-allowlist *",
       "~/.local/bin/claude-chained-allowlist *",
@@ -257,7 +258,6 @@
     "protect": {
       "write": [
         ".git",
-        ".pi",
         "~/.gitconfig",
         "~/.config/agent-permissions/config.json",
         "~/.config/git",
